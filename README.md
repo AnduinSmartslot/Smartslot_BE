@@ -38,14 +38,16 @@ Requirements: .NET 10 SDK and SQL Server.
 1. Copy `SmartSlot.API/appsettings.Development.json.example` to `SmartSlot.API/appsettings.Development.json`.
 2. Set the local SQL Server connection string.
 3. Optional: set `Llm:ApiKey` or the environment variable `GROQ_API_KEY` / `LLM_API_KEY`. If the key is missing, the explanation API still returns a Backend fallback.
-4. Apply migrations and seed demo data:
+4. Create the schema and load demo data:
 
 ```powershell
-dotnet tool restore
-dotnet ef database update --project SmartSlot.API
-sqlcmd -S .\MSSQLSERVER01 -d SmartSlotDB -I -i Scripts\SeedDemoData.sql
-sqlcmd -S .\MSSQLSERVER01 -d SmartSlotDB -I -i Scripts\SeedMoreDemoData.sql
+sqlcmd -S .\MSSQLSERVER01 -I -i Scripts\SmartSlotSchema.sql
+sqlcmd -S .\MSSQLSERVER01 -d SmartSlotDB -I -i Scripts\SmartSlotData.sql
 ```
+
+`SmartSlotSchema.sql` creates `SmartSlotDB` if needed and recreates the tables. `SmartSlotData.sql` replaces the current rows with the exported demo data.
+
+These two scripts are only for local testing. Do not run them against the live MonsterASP database.
 
 5. Start the API:
 
