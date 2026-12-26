@@ -1,0 +1,63 @@
+name: Deploy to MonsterASP.NET
+
+on:
+  push:
+    branches:
+      - deploy
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore SmartSlot.API/SmartSlot.API.csproj
+
+      - name: Build
+        run: dotnet build SmartSlot.API/SmartSlot.API.csproj --configuration Release --no-restore
+
+      - name: Publish
+        run: dotnet publish SmartSlot.API/SmartSlot.API.csproj --configuration Release --output publish --runtime win-x86 --self-contained false
+
+      - name: Inject production secrets into published appsettings
+        env:
+          DEFAULT_CONNECTION: ${{ secrets.DEFAULT_CONNECTION }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:DEFAULT_CONNECTION)) {
+            throw "GitHub secret DEFAULT_CONNECTION is missing."
+          }
+
+          $path = "publish/appsettings.json"
+          $json = Get-Content $path -Raw | ConvertFrom-Json
+          $json.ConnectionStrings.DefaultConnection = $env:DEFAULT_CONNECTION
+
+          if (-not [string]::IsNullOrWhiteSpace($env:JWT_SECRET_KEY)) {
+            $json.Jwt.SecretKey = $env:JWT_SECRET_KEY
+          }
+
+          if (-not [string]::IsNullOrWhiteSpace($env:GROQ_API_KEY)) {
+            $json.Llm.ApiKey = $env:GROQ_API_KEY
+          }
+
+          $out = $json | ConvertTo-Json -Depth 20
+          [System.IO.File]::WriteAllText((Resolve-Path $path), $out)
+
+      - name: Deploy to MonsterASP.NET via WebDeploy
+        uses: rasmusbuchholdt/simply-web-deploy@2.1.0
+        with:
+          website-name: ${{ secrets.WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.SERVER_USERNAME }}
+          server-password: ${{ secrets.SERVER_PASSWORD }}
+          source-path: publish

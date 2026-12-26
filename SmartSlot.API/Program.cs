@@ -36,15 +36,28 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
+var enableSwagger = app.Configuration.GetValue(
+    "Swagger:Enabled",
+    app.Environment.IsDevelopment());
+
+if (enableSwagger)
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "SmartSlot API v1");
+        options.RoutePrefix = "swagger";
+    });
+
+    app.MapGet("/", () => Results.Redirect("/swagger/index.html")).AllowAnonymous();
 }
 
 app.UseCors("AllowAll");
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("UseHttpsRedirection", false))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

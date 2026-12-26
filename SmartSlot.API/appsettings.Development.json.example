@@ -1,4 +1,7 @@
 {
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.\\MSSQLSERVER01;Database=SmartSlotDB;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False"
+  },
   "Auth": {
     "ReturnResetTokenInResponse": true
   },

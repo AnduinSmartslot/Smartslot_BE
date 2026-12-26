@@ -27,6 +27,7 @@ artifacts/
 **/appsettings.Development.json
 **/appsettings.*.local.json
 *.pfx
+publish/
 
 ## OS
 .DS_Store
