@@ -1,0 +1,135 @@
+@SmartSlot_API_HostAddress = http://localhost:5265
+@accessToken = paste-access-token-here
+@refreshToken = paste-refresh-token-here
+
+GET {{SmartSlot_API_HostAddress}}/api/health
+Accept: application/json
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "manager@smartslot.local",
+  "password": "test123"
+}
+
+###
+
+GET {{SmartSlot_API_HostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "manager@smartslot.local"
+}
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "manager@smartslot.local",
+  "token": "paste-reset-token-here",
+  "newPassword": "test123"
+}
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "test123",
+  "newPassword": "test1234"
+}
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+GET {{SmartSlot_API_HostAddress}}/api/skills?page=1&size=10
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/skills
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "C#",
+  "category": "Backend",
+  "description": "C# language"
+}
+
+###
+
+GET {{SmartSlot_API_HostAddress}}/api/employees?page=1&size=10
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/employees
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Van A",
+  "email": "nva@smartslot.local",
+  "department": "Engineering",
+  "jobTitle": "Backend Engineer",
+  "weeklyCapacityHours": 40,
+  "status": "Active",
+  "skills": [
+    {
+      "skillId": 1,
+      "proficiencyLevel": 4,
+      "yearsOfExperience": 3
+    }
+  ]
+}
+
+###
+
+GET {{SmartSlot_API_HostAddress}}/api/users?page=1&size=10
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+POST {{SmartSlot_API_HostAddress}}/api/projects/1/generate-ai-explanation
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "recommendationId": 1
+}
+
