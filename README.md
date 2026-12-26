@@ -20,6 +20,10 @@ SmartSlot is an AI-powered team resource allocation system. The Manager enters p
 
 Employees are HR records. They do not sign in.
 
+Forgot password is not complete. The API can issue a reset token, but the live system does not send email and does not return the token.
+
+The LLM explanation is written in English.
+
 ## Documentation
 
 | File | Content |
