@@ -349,7 +349,7 @@ namespace SmartSlot.BusinessTier.Services.Implements
         {
             return
                 "You explain SmartSlot team recommendations for a project manager. " +
-                "Write in Vietnamese. " +
+                "Write in English. " +
                 "Use only the numbers and names in the provided JSON facts. " +
                 "Do not invent scores, hours, ranks, employee names, or workload values. " +
                 "Do not choose or replace team members. " +
@@ -363,7 +363,7 @@ namespace SmartSlot.BusinessTier.Services.Implements
         private static string BuildUserPrompt(AiExplanationFactsResponse facts)
         {
             return
-                "Explain why this team was recommended, the strengths and weaknesses of each member, " +
+                "Explain in English why this team was recommended, the strengths and weaknesses of each member, " +
                 "why it ranks where it does, workload risks, and what the manager should consider. " +
                 "Facts JSON:\n" +
                 JsonSerializer.Serialize(facts);
@@ -371,40 +371,40 @@ namespace SmartSlot.BusinessTier.Services.Implements
 
         private static string BuildWhyThisTeam(AiExplanationFactsResponse facts)
         {
-            var teamType = facts.IsPartialTeam ? "đội chưa đủ người" : "đội đủ người";
+            var teamType = facts.IsPartialTeam ? "a partial team" : "a complete team";
             return
-                $"Team hạng {facts.Rank} của dự án '{facts.ProjectName}' là {teamType}, " +
-                $"điểm tổng {facts.TotalScore:0.##} = điểm trung bình cá nhân {facts.AverageIndividualScore:0.##} " +
-                $"và cân bằng workload {facts.WorkloadBalanceScore:0.##}.";
+                $"Rank {facts.Rank} for project '{facts.ProjectName}' is {teamType}, " +
+                $"with team score {facts.TotalScore:0.##} = average individual score {facts.AverageIndividualScore:0.##} " +
+                $"and workload balance {facts.WorkloadBalanceScore:0.##}.";
         }
 
         private static string BuildRankingReason(AiExplanationFactsResponse facts)
         {
             if (facts.SiblingTeams.Count <= 1)
             {
-                return "Đây là phương án khả thi duy nhất trong lần đề xuất này.";
+                return "This is the only feasible option in this recommendation run.";
             }
 
             var others = facts.SiblingTeams
                 .Where(t => t.Rank != facts.Rank)
-                .Select(t => $"hạng {t.Rank} đạt {t.TotalScore:0.##}")
+                .Select(t => $"rank {t.Rank} scored {t.TotalScore:0.##}")
                 .ToList();
 
             if (others.Count == 0)
             {
-                return $"Team này đang ở hạng {facts.Rank} với điểm {facts.TotalScore:0.##}.";
+                return $"This team is rank {facts.Rank} with score {facts.TotalScore:0.##}.";
             }
 
             var tied = facts.SiblingTeams.Any(t => t.Rank != facts.Rank && t.TotalScore == facts.TotalScore);
             if (tied)
             {
                 return
-                    $"Team này xếp hạng {facts.Rank} với điểm {facts.TotalScore:0.##}. " +
-                    $"Các phương án khác: {string.Join(", ", others)}. " +
-                    "Khi điểm tổng bằng nhau, Backend xếp hạng theo điểm trung bình cá nhân, rồi thứ tự nhân viên ổn định.";
+                    $"This team is rank {facts.Rank} with score {facts.TotalScore:0.##}. " +
+                    $"Other options: {string.Join(", ", others)}. " +
+                    "When total scores are equal, the Backend ranks by average individual score, then a stable employee order.";
             }
 
-            return $"Team này xếp hạng {facts.Rank} với điểm {facts.TotalScore:0.##}, cao hơn {string.Join(", ", others)}.";
+            return $"This team is rank {facts.Rank} with score {facts.TotalScore:0.##}, higher than {string.Join(", ", others)}.";
         }
 
         private static AiMemberInsightResponse BuildMemberInsight(AiMemberFactResponse member)
@@ -412,10 +412,10 @@ namespace SmartSlot.BusinessTier.Services.Implements
             var strengths = new List<string>();
             var weaknesses = new List<string>();
 
-            AddScoreInsight(strengths, weaknesses, "kỹ năng", member.SkillScore);
-            AddScoreInsight(strengths, weaknesses, "availability", member.AvailabilityScore);
-            AddScoreInsight(strengths, weaknesses, "kinh nghiệm", member.ExperienceScore);
-            AddScoreInsight(strengths, weaknesses, "deadline", member.DeadlineScore);
+            AddScoreInsight(strengths, weaknesses, "Skill", member.SkillScore);
+            AddScoreInsight(strengths, weaknesses, "Availability", member.AvailabilityScore);
+            AddScoreInsight(strengths, weaknesses, "Experience", member.ExperienceScore);
+            AddScoreInsight(strengths, weaknesses, "Deadline", member.DeadlineScore);
 
             var peakAfter = member.Weeks.Count == 0
                 ? member.PeakUtilization
@@ -423,16 +423,16 @@ namespace SmartSlot.BusinessTier.Services.Implements
 
             if (peakAfter >= 90)
             {
-                weaknesses.Add($"Utilization sau phân công {peakAfter:0.##}% đang ở mức cao.");
+                weaknesses.Add($"Utilization after assignment is high at {peakAfter:0.##}%.");
             }
             else if (peakAfter <= 70)
             {
-                strengths.Add($"Utilization sau phân công {peakAfter:0.##}% còn dư capacity.");
+                strengths.Add($"Utilization after assignment is {peakAfter:0.##}%, so spare capacity remains.");
             }
 
             if (strengths.Count == 0)
             {
-                strengths.Add($"Individual score {member.IndividualScore:0.##} vẫn đáp ứng điều kiện bắt buộc của role {member.RoleName}.");
+                strengths.Add($"Individual score {member.IndividualScore:0.##} still meets the mandatory requirements for role {member.RoleName}.");
             }
 
             return new AiMemberInsightResponse
@@ -453,11 +453,11 @@ namespace SmartSlot.BusinessTier.Services.Implements
         {
             if (score >= 85)
             {
-                strengths.Add($"{label} đạt {score:0.##}.");
+                strengths.Add($"{label} score is {score:0.##}.");
             }
             else if (score < 70)
             {
-                weaknesses.Add($"{label} chỉ đạt {score:0.##}.");
+                weaknesses.Add($"{label} score is only {score:0.##}.");
             }
         }
 
@@ -477,17 +477,17 @@ namespace SmartSlot.BusinessTier.Services.Implements
                     : "low";
 
             var weekText = bottleneck == null
-                ? "không xác định được tuần làm việc"
-                : $"tuần {bottleneck.WeekStart:yyyy-MM-dd} đến {bottleneck.WeekEnd:yyyy-MM-dd}";
+                ? "the working week could not be determined"
+                : $"week {bottleneck.WeekStart:yyyy-MM-dd} to {bottleneck.WeekEnd:yyyy-MM-dd}";
 
             var detail = severity switch
             {
                 "high" =>
-                    $"{member.EmployeeName} ({member.RoleName}) có rủi ro workload cao: {weekText}, utilization sau phân công {peak:0.##}%, còn {availableAfter:0.##} giờ trống.",
+                    $"{member.EmployeeName} ({member.RoleName}) has high workload risk: {weekText}, utilization after assignment {peak:0.##}%, {availableAfter:0.##} hours remaining.",
                 "medium" =>
-                    $"{member.EmployeeName} ({member.RoleName}) có rủi ro workload trung bình: {weekText}, utilization sau phân công {peak:0.##}%, còn {availableAfter:0.##} giờ trống.",
+                    $"{member.EmployeeName} ({member.RoleName}) has medium workload risk: {weekText}, utilization after assignment {peak:0.##}%, {availableAfter:0.##} hours remaining.",
                 _ =>
-                    $"{member.EmployeeName} ({member.RoleName}) còn dư capacity: {weekText}, utilization sau phân công {peak:0.##}%, còn {availableAfter:0.##} giờ trống."
+                    $"{member.EmployeeName} ({member.RoleName}) still has spare capacity: {weekText}, utilization after assignment {peak:0.##}%, {availableAfter:0.##} hours remaining."
             };
 
             return new AiWorkloadRiskResponse
@@ -510,22 +510,22 @@ namespace SmartSlot.BusinessTier.Services.Implements
         {
             var items = new List<string>
             {
-                "Điểm số và điều kiện bắt buộc do Backend tính; Manager vẫn là người approve, adjust hoặc reject."
+                "Scores and hard constraints are calculated by the Backend. The Manager still approves, adjusts, or rejects the team."
             };
 
             if (facts.IsPartialTeam)
             {
-                items.Add("Đây là partial team nên chưa thể approve cho đến khi đủ headcount.");
+                items.Add("This is a partial team, so it cannot be approved until headcount is complete.");
             }
 
             if (risks.Any(r => r.Severity == "high"))
             {
-                items.Add("Có thành viên gần đầy capacity; nên xem lại giờ phân bổ hoặc đổi người trước khi approve.");
+                items.Add("At least one member is near full capacity. Review allocated hours or change people before approving.");
             }
 
             if (facts.WorkloadBalanceScore < 80)
             {
-                items.Add($"Workload balance {facts.WorkloadBalanceScore:0.##} cho thấy tải giữa các thành viên chưa đều.");
+                items.Add($"Workload balance {facts.WorkloadBalanceScore:0.##} shows that load is not even across members.");
             }
 
             return items;
